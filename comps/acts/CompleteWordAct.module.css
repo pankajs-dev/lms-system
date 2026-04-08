@@ -18,7 +18,7 @@
   --purple-box: #d099e6;
   --text-color: #333;
   --green-correct: #2e7d32;
-  --red-wrong: #d32f2f;
+  --red-wrong: #ff0505;
   --next-btn-color: #00334e;
 
   /* The "Frosted Glass" Blur Effect */
@@ -26,15 +26,15 @@
   -webkit-backdrop-filter: blur(8px);
 
   /* Subtle white border */
-  border: 1px solid rgba(255, 255, 255, 0.6);
-
+  border: 1px solid rgba(255, 255, 255, 0.4); /*Pankaj Sharma */
+  
   /* FULL WIDTH SETTINGS from original CSS */
   width: 85%;
   max-width: 100%;
   height: 96%;
 
   border-radius: 15px;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4); /*Pankaj Sharma */
   padding: 30px;
   box-sizing: border-box;
   display: flex;
@@ -53,6 +53,7 @@
   width: 100%;
   max-width: 1000px;
   text-align: center;
+  
 }
 
 /* --- Game Area --- */
@@ -62,6 +63,7 @@
   display: flex;
   flex-direction: column;
   flex-grow: 1;
+  
 }
 
 .wordDisplayContainer {
@@ -74,6 +76,7 @@
   justify-content: center;
   align-items: center;
   margin-bottom: 40px;
+  
 }
 
 .wordPuzzle {
@@ -175,6 +178,7 @@
   display: flex;
   flex-direction: column;
   flex-grow: 1;
+  
 }
 
 .summaryList {
@@ -184,6 +188,8 @@
   font-size: 1.2rem;
   padding-right: 10px;
   flex-grow: 1;
+  background-color: rgba(255, 255, 248, 0.7); /*Pankaj Sharma */
+   border-radius: 4px; /*Pankaj Sharma */
 }
 
 .summaryItem {

@@ -12,22 +12,22 @@
 .container {
   --accent: #0b4f71;
   --pill: #ffffff;
-  --text: #222;
+  --text: #000000;
 
   /* Your gorgeous floating glass card! */
   border: 1px solid rgba(255, 255, 255, 0.6);
-  width: 85%;
-  max-width: 900px;
+  width:85%;
+  max-width: 100%;  /*Pankaj Sharma */
   height: 96%;
   border-radius: 15px;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4); /*Pankaj Sharma */
   padding: 30px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   position: relative;
   margin: 15px auto 15px auto; /* Centers it horizontally and adds your 15px top margin */
-  background-color: transparent !important;
+  background-color: rgba(255, 255, 255, 0.1); /*Pankaj Sharma */
   font-family: Arial, Helvetica, sans-serif;
   color: var(--text);
   overflow-y: auto; /* Allows scrolling inside the glass card if content is long */
@@ -35,15 +35,13 @@
 
 .main {
   /* Inner glass effect */
-  background: transparent;
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  
   border-radius: 4px;
   padding: 20px 10px;
   line-height: 2.1;
   box-sizing: border-box;
   width: 100%;
-  background-color: rgba(240, 240, 232, 0.6);
+  /* background-color: rgba(240, 240, 232, 0.6); Pankaj Sharma */
 }
 
 .title {
