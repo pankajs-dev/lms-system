@@ -97,7 +97,7 @@ export default function JoinWords({ data }) {
 
   const handleDrop = (e) => {
     e.preventDefault();
-    if (isCorrect !== null) return; // prevent change after submit
+    if (isCorrect !== null) return; // prevent change after submit ok
 
     const droppedWord = e.dataTransfer.getData("text/plain");
     setPlacedSuffix(droppedWord);
