@@ -294,7 +294,7 @@ export default function McqAct({ data }) {
       <div className={styles.container}>
         {!isSummary ? (
           <div className={styles.main}>
-
+            {/* TITLE */}
             <div className={styles.title} id="actTitle">
               {(data.title || "Multiple Choice Question").replace(
                 /\s*\(/,
@@ -456,7 +456,7 @@ export default function McqAct({ data }) {
                   className={`${styles.btn} ${styles.primary}`}
                   onClick={handleFinalNext}
                 >
-                  Next
+                  Next Activity
                 </button>
               </div>
             </div>

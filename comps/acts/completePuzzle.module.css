@@ -1,22 +1,61 @@
- .wrapper {
+.wrapper {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* MAIN CARD (IMPORTANT) */
+.mainCard {
+ --accent: #0b4f71;
+  --pill: #ffffff;
+  --text: #222;
+
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  width: 85%;
+  max-width: 900px;
+  height: 96%;
+  border-radius: 15px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+  padding: 30px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: 40px;
-  user-select: none;
+  position: relative;
+  margin: 15px auto;
+  background-color: rgba(255, 255, 255, 0.08);
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text);
+  overflow-y: auto;
 }
 
 .title {
-  font-size: 1.2rem;
-  margin-bottom: 50px;
+  display: inline-block;
+
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-size: 22px;
+  margin-bottom: 16px;
+  font-weight: 600;
+  text-align: center;
+  color: #333;
+  align-self: center;
+  margin-top: 0;
+  flex-shrink: 0;
   white-space: pre-line;
 }
-
 .gameArea {
+  margin-top: auto;
+  width: 100%;
+  max-width: 1000px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 60px;
+  flex-grow: 1;
+  padding-top: 50px;
 }
 
 .puzzleContainer {
@@ -27,7 +66,7 @@
 .prefixPiece {
   width: 150px;
   height: 80px;
-  background-color: #4db6e1; 
+  background-color: #4db6e1;
   color: #333;
   display: flex;
   align-items: center;
@@ -37,7 +76,6 @@
   position: relative;
   border-radius: 4px 0 0 4px;
 }
-
 
 .tab {
   position: absolute;
@@ -63,7 +101,6 @@
   border-radius: 0 4px 4px 0;
 }
 
-
 .slot {
   position: absolute;
   left: -20px;
@@ -71,13 +108,39 @@
   transform: translateY(-50%);
   width: 40px;
   height: 40px;
-  background-color: #fff; 
+  background-color: #fff;
   border-radius: 50%;
   z-index: 1;
 }
 
-.hitCorrect { background-color: #fbc02d; color: #333; }
-.hitWrong { background-color: #ef5350; color: white; }
+.hitCorrect {
+  width: 150px;
+  height: 80px;
+  background-color: #4db6e1;
+  color: #333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: bold;
+  position: relative;
+  border-radius: 4px 0 0 4px;
+}
+
+.hitWrong {
+  background-color: #f01310;
+  color: white;
+  width: 150px;
+  height: 80px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: bold;
+  position: relative;
+  border-radius: 4px 0 0 4px;
+}
 
 .optionsContainer {
   display: flex;
@@ -88,7 +151,7 @@
 .optionPiece {
   width: 140px;
   height: 70px;
-  background-color: #ff8a65; 
+  background-color: #ff8a65;
   color: #333;
   display: flex;
   align-items: center;
@@ -98,9 +161,8 @@
   cursor: grab;
   position: relative;
   border-radius: 4px;
-  padding-left: 15px; 
+  padding-left: 15px;
 }
-
 
 .hiddenOption {
   width: 140px;
@@ -108,11 +170,52 @@
 }
 
 .nextBtn {
-  background-color: #1a3c5a;
+  background: var(--accent);
   color: white;
-  padding: 10px 40px;
+  padding: 0 24px;
+  border-radius: 6px;
   border: none;
-  border-radius: 4px;
   cursor: pointer;
-  margin-top: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  font-weight: bold;
+  font-size: 15px;
+  height: 40px;
+  min-width: 100px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.nextBtn:disabled {
+  background: var(--accent);
+  color: white;
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.footer {
+  margin-top: auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  max-width: 1000px;
+}
+.small {
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 16px;
+}
+
+.listArea {
+  background-color: rgba(255, 255, 248, 0.7); /*Pankaj Sharma */
+  border-radius: 4px;
+  padding: 15px 20px;
+
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  margin-bottom: 15px;
+  flex-grow: 1;
+  overflow-y: auto; /* ONLY the white box scrolls! */
 }

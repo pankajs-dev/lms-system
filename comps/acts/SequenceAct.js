@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import styles from "./SequenceAct.module.css";
 import { apiService } from "../../utils/apiService"; // Imported Central Service
+import Confetti from "react-confetti";
 
 function generateUniqueId(title, text) {
   const source = (title || "") + (text || "");
@@ -18,6 +19,7 @@ export default function SequenceAct({ data }) {
   const [currentRound, setCurrentRound] = useState(null);
   const [history, setHistory] = useState([]);
   const [isReadOnly, setIsReadOnly] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
 
   const [blocks, setBlocks] = useState([]);
   const [connections, setConnections] = useState([]);
@@ -358,6 +360,10 @@ export default function SequenceAct({ data }) {
     }
 
     setResultMessage(gaveUp ? "Solution Shown" : "Good Job!");
+    if (!gaveUp && !hasUsedHint) {
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 2000);
+    }
   };
 
   const endGame = (finalHistory) => {
@@ -474,6 +480,7 @@ export default function SequenceAct({ data }) {
 
   return (
     <div className={styles.wrapper}>
+      {showConfetti && <Confetti />}
       <div className={styles.mainCard}>
         <div className={styles.mainCardInner}>
           {appState !== "SUMMARY" && (
@@ -564,7 +571,7 @@ export default function SequenceAct({ data }) {
                 {appState === "PLAYING" && (
                   <div className={styles.btnGroup}>
                     <button
-                      className={`${styles.btn} ${styles.secondary}`}
+                      className={`${styles.btn} ${styles.primary}`}
                       onClick={handleHint}
                       disabled={isReadOnly}
                     >
@@ -594,40 +601,98 @@ export default function SequenceAct({ data }) {
           )}
 
           {appState === "SUMMARY" && (
-            <div className={styles.summaryWrapper}>
-              <div className={styles.title}>
-                You have completed this activity.
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                height: "100%",
+                width: "100%",
+              }}
+            >
+              <div style={{ textAlign: "center" }}>
+                <div className={styles.title}>
+                  You have completed this activity.
+                </div>
               </div>
 
-              <div className={styles.summaryList}>
-                {history.map((item, i) => (
-                  <div key={i} className={styles.summaryItem}>
-                    <div>
-                      {i + 1}. {item.text}
-                    </div>
-                    <div>Score: {item.score}</div>
+              <div
+                style={{
+                  flexGrow: 1,
+                  overflowY: "auto",
+                  paddingRight: "10px",
+                  marginTop: "10px",
+                }}
+              >
+                {history.length > 0 ? (
+                  history.map((item, i) => {
+                    const isPerfect = item.score === 1;
+                    const isFail = item.score === 0;
+                    return (
+                      <div key={i} className={styles.summaryItem}>
+                        <div
+                          style={{ fontWeight: "bold", marginBottom: "4px" }}
+                        >
+                          {i + 1}. {item.text}
+                        </div>
+                        <div style={{ fontSize: "0.9em" }}>
+                          Score:{" "}
+                          <span
+                            style={{
+                              color: isPerfect
+                                ? "#2ecc71"
+                                : isFail
+                                  ? "#e74c3c"
+                                  : "#d97706",
+                              fontWeight: "bold",
+                            }}
+                          >
+                            {item.score}
+                          </span>
+                          {item.status === "hint" && (
+                            <span style={{ color: "#777", marginLeft: "8px" }}>
+                              (Hint used)
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div style={{ padding: "20px", textAlign: "center" }}>
+                    No data available.
                   </div>
-                ))}
+                )}
               </div>
 
-              <div className={styles.summaryFooter}>
-                <div>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  marginTop: "20px",
+                }}
+              >
+                <div className={styles.small} style={{ margin: 0 }}>
                   Final Score: {totalScoreCalc} / {history.length}
                 </div>
-
-                <div style={{ display: "flex", gap: "10px" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    gap: "10px",
+                  }}
+                >
                   <button
-                    className={`${styles.btn} ${styles.secondary}`}
+                    className={`${styles.btn} ${styles.primary}`}
                     onClick={resetActivity}
                   >
-                    Reset
+                    Reset Activity
                   </button>
 
                   <button
                     className={`${styles.btn} ${styles.primary}`}
                     onClick={handleFinish}
                   >
-                    Next
+                    Finish{" "}
                   </button>
                 </div>
               </div>

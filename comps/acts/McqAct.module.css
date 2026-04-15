@@ -19,7 +19,7 @@
   max-width: 900px;
   height: 96%;
   border-radius: 15px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
   padding: 30px;
   box-sizing: border-box;
   display: flex;
