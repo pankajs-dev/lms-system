@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import styles from "./ClassifySentenceAct.module.css";
+import Confetti from "react-confetti";
 
 function shuffleArray(arr) {
   const a = [...arr];
@@ -60,6 +61,8 @@ function parseClassify(text) {
       options: shuffled,
       correctIndex: newCorrect,
       userChoice: null,
+      selectedOption: null, // ✅ NEW
+      answered: false,
     };
   });
 }
@@ -70,39 +73,107 @@ export default function ClassifySentenceAct({ data }) {
   const [score, setScore] = useState(0);
   const [attempted, setAttempted] = useState(0);
   const [status, setStatus] = useState("PLAYING");
+  const [showConfetti, setShowConfetti] = useState(false);
+  const activityId = data?.id || "classify_sentence_act";
 
-  // const title = data?.title || "Pick the right option";
   const title = (data?.title || "Some Title").replace(/\s*\(/, "\n(");
 
   useEffect(() => {
     if (!data) return;
+
+    const saved = localStorage.getItem(activityId);
+
+    if (saved) {
+      const parsed = JSON.parse(saved);
+
+      setQuestions(parsed.questions || []);
+      setCurrent(parsed.current || 0);
+      setScore(parsed.score || 0);
+      setAttempted(parsed.attempted || 0);
+      setStatus(parsed.status || "PLAYING");
+
+      return; // ✅ STOP fresh load
+    }
+
+    // 👉 First time load
     const rawText = data.text || "";
     let parsedQs = parseClassify(rawText);
     parsedQs = shuffleArray(parsedQs);
+
     setQuestions(parsedQs);
   }, [data]);
 
+  const saveProgress = (extra = {}) => {
+    localStorage.setItem(
+      activityId,
+      JSON.stringify({
+        questions,
+        current,
+        score,
+        attempted,
+        status,
+        ...extra,
+      }),
+    );
+  };
+
   const handleOptionClick = (idx) => {
-    const q = questions[current];
-    if (q.userChoice !== null) return;
+    const updated = [...questions];
+    const q = updated[current];
 
-    const isCorrect = idx === q.correctIndex;
-    const updatedQuestions = [...questions];
-    updatedQuestions[current] = { ...q, userChoice: idx };
+    if (q.answered) return;
 
-    setQuestions(updatedQuestions);
-    setAttempted(attempted + 1);
-    if (isCorrect) setScore(score + 1);
+    q.selectedOption = idx;
+
+    setQuestions(updated);
+
+    // ✅ SAVE selection also
+    saveProgress({ questions: updated });
+  };
+
+  const handleSubmit = () => {
+    const updated = [...questions];
+    const q = updated[current];
+
+    if (q.selectedOption === null) return;
+
+    q.answered = true;
+    q.userChoice = q.selectedOption;
+
+    const isCorrect = q.userChoice === q.correctIndex;
+
+    const newScore = isCorrect ? score + 1 : score;
+    const newAttempted = attempted + 1;
+
+    setQuestions(updated);
+    setScore(newScore);
+    setAttempted(newAttempted);
+
+    if (isCorrect) {
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 2000);
+    }
+
+    // ✅ SAVE
+    saveProgress({
+      questions: updated,
+      score: newScore,
+      attempted: newAttempted,
+    });
   };
 
   const handleNext = () => {
     if (current + 1 < questions.length) {
-      setCurrent(current + 1);
+      const nextIdx = current + 1;
+      setCurrent(nextIdx);
+
+      saveProgress({ current: nextIdx });
     } else {
       setStatus("SUMMARY");
+
+      saveProgress({ status: "SUMMARY" });
     }
   };
-
   const handleDone = () => {
     try {
       window.parent.postMessage(
@@ -137,6 +208,8 @@ export default function ClassifySentenceAct({ data }) {
     if (!window.confirm("Are you sure you want to reset this activity?"))
       return;
 
+    localStorage.removeItem(activityId); // ✅ IMPORTANT
+
     const rawText = data?.text || "";
     let parsedQs = parseClassify(rawText);
     parsedQs = shuffleArray(parsedQs);
@@ -150,15 +223,12 @@ export default function ClassifySentenceAct({ data }) {
 
   return (
     <div className={styles.wrapper}>
+      {showConfetti && <Confetti />}
       <div className={styles.container}>
         <div className={styles.wrap}>
-          {/* <div className={styles.title} id="actTitle">
+          <div className={styles.title} id="actTitle">
             {title}
-          </div> */}
-
-          <h2 className={styles.title}>
-            {(data.title || "Join the Words").replace(/\s*\(/, "\n(")}
-          </h2>
+          </div>
 
           {status === "PLAYING" ? (
             <div className={styles.card} id="cardRoot">
@@ -173,15 +243,18 @@ export default function ClassifySentenceAct({ data }) {
 
               <div className={styles.optionsRow}>
                 {q.options.map((opt, i) => {
-                  const isSelected = q.userChoice === i;
+                  const isSelected = q.selectedOption === i;
                   const isCorrectAns = q.correctIndex === i;
-                  const showTick =
-                    (isSelected && isCorrectAns) ||
-                    (q.userChoice !== null && isCorrectAns);
-                  const showCross = isSelected && !isCorrectAns;
+                  const showTick = q.answered && isCorrectAns;
+                  const showCross = q.answered && isSelected && !isCorrectAns;
 
                   let btnClass = styles.optBtn;
-                  if (q.userChoice !== null) {
+
+                  if (!q.answered && isSelected) {
+                    btnClass += ` ${styles.selected}`;
+                  }
+
+                  if (q.answered) {
                     if (isCorrectAns) btnClass += ` ${styles.selected}`;
                     else if (isSelected) btnClass += ` ${styles.wrong}`;
                   }
@@ -218,12 +291,15 @@ export default function ClassifySentenceAct({ data }) {
                 </div>
                 <div>
                   <button
-                    className={styles.nextBtn}
-                    id="nextBtn"
-                    disabled={q.userChoice === null}
-                    onClick={handleNext}
+                    className={styles.btn}
+                    disabled={!q.answered && q.selectedOption === null}
+                    onClick={!q.answered ? handleSubmit : handleNext}
                   >
-                    {current + 1 === total ? "Finish" : "Next"}
+                    {!q.answered
+                      ? "Submit"
+                      : current + 1 === total
+                        ? "Finish"
+                        : "Next"}
                   </button>
                 </div>
               </div>

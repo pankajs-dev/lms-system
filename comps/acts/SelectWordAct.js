@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from "react";
 import styles from "./SelectWordAct.module.css";
+import Confetti from "react-confetti";
 
 export default function SelectWordAct({ data, onNext }) {
   const [questions, setQuestions] = useState([]);
   const [currentIdx, setCurrentIdx] = useState(0);
-  const [selectedWord, setSelectedWord] = useState(null); // {index: number, isCorrect: bool}
+  const [selectedWord, setSelectedWord] = useState(null);
   const [showFeedback, setShowFeedback] = useState(false);
   const [score, setScore] = useState(0);
   const [showResult, setShowResult] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
 
   useEffect(() => {
     if (!data?.text) return;
@@ -20,7 +22,7 @@ export default function SelectWordAct({ data, onNext }) {
       const words = cleanLine.split(" ");
 
       return {
-        words: words,
+        words,
         correctValue: correctWord,
       };
     });
@@ -41,11 +43,22 @@ export default function SelectWordAct({ data, onNext }) {
     if (showFeedback) return;
 
     const isCorrect = word.includes(questions[currentIdx].correctValue);
-    if (isCorrect) {
-      setScore((prev) => prev + 1);
-    }
 
     setSelectedWord({ index, isCorrect });
+  };
+
+  // ✅ SUBMIT
+  const handleSubmit = () => {
+    if (!selectedWord) return;
+
+    if (selectedWord.isCorrect) {
+      setScore((prev) => prev + 1);
+
+      // 🎉 confetti on correct
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 1500);
+    }
+
     setShowFeedback(true);
   };
 
@@ -58,38 +71,70 @@ export default function SelectWordAct({ data, onNext }) {
     }
   };
 
-  const handleFinalFinish = () => {
-    try {
-      window.parent.postMessage(JSON.stringify({ done: true }), "*");
-    } catch (e) {
-      console.error("Redirection message failed:", e);
-    }
+  // ✅ RESET
+  const handleReset = () => {
+    if (!data?.text) return;
 
-    if (onNext) {
-      onNext();
-    }
+    const lines = data.text.split("\n").filter((line) => line.trim() !== "");
+
+    const parsed = lines.map((line) => {
+      const match = line.match(/\*(.*?)\*/);
+      const correctWord = match ? match[1] : "";
+      const cleanLine = line.replace(/\*/g, "");
+      const words = cleanLine.split(" ");
+
+      return {
+        words,
+        correctValue: correctWord,
+      };
+    });
+
+    // 🔥 reset everything
+    setQuestions(parsed);
+    setCurrentIdx(0);
+    setScore(0);
+    setShowResult(false);
+    setShowConfetti(false);
+    setSelectedWord(null);
+    setShowFeedback(false);
+  };
+  const handleFinalFinish = () => {
+    if (onNext) onNext();
   };
 
   const renderTitle = () => {
     const title = data.title || "";
-    const parts = title.split("\n");
+
+    // 👉 Convert (English) into new line
+    const formatted = title.replace(/\s*\(/, "\n(");
+
+    const parts = formatted.split("\n");
+
     return (
       <div className={styles.titleContainer}>
-        <div className={styles.hindiTitle}>{parts[0]}</div>
-        {parts[1] && <div className={styles.englishTitle}>{parts[1]}</div>}
+        <div className={styles.hindiTitle}>
+          {parts[0]?.replace(/\s*\($/, "")}
+        </div>
+
+        {parts[1] && (
+          <div className={styles.hindiTitle}>
+            {parts[1].replace(/[()]/g, "")}
+          </div>
+        )}
       </div>
     );
   };
-
   if (questions.length === 0) return null;
 
   const currentQ = questions[currentIdx];
 
   return (
     <div className={styles.wrapper}>
+      {showConfetti && <Confetti />}
+
       <div className={styles.container}>
         <div className={styles.main}>
-          {renderTitle()}
+          <div style={{ textAlign: "center" }}>{renderTitle()}</div>
 
           {!showResult ? (
             <>
@@ -99,6 +144,11 @@ export default function SelectWordAct({ data, onNext }) {
                   const isSelected = selectedWord?.index === idx;
 
                   let wordClass = styles.word;
+
+                  if (isSelected && !showFeedback) {
+                    wordClass += ` ${styles.selectedWord}`;
+                  }
+
                   if (showFeedback) {
                     if (isCorrectTarget)
                       wordClass += ` ${styles.highlightCorrect}`;
@@ -127,7 +177,18 @@ export default function SelectWordAct({ data, onNext }) {
                 <div className={styles.progress}>
                   Question {currentIdx + 1} of {questions.length}
                 </div>
-                {showFeedback && (
+
+                <div className={styles.progress}>Score: {score}</div>
+
+                {!showFeedback ? (
+                  <button
+                    className={styles.nextBtn}
+                    onClick={handleSubmit}
+                    disabled={!selectedWord}
+                  >
+                    Submit
+                  </button>
+                ) : (
                   <button className={styles.nextBtn} onClick={handleNextBtn}>
                     {currentIdx === questions.length - 1 ? "Finish" : "Next"}
                   </button>
@@ -139,6 +200,7 @@ export default function SelectWordAct({ data, onNext }) {
               <h2 style={{ color: "#0b4f71", fontSize: "32px" }}>
                 Activity Complete!
               </h2>
+
               <div
                 style={{
                   fontSize: "48px",
@@ -149,9 +211,23 @@ export default function SelectWordAct({ data, onNext }) {
               >
                 Score: {score} / {questions.length}
               </div>
-              <button className={styles.nextBtn} onClick={handleFinalFinish}>
-                Next Exercise
-              </button>
+
+              {/* ✅ RESET ONLY HERE */}
+              <div
+                style={{
+                  display: "flex",
+                  gap: "10px",
+                  justifyContent: "center",
+                }}
+              >
+                <button className={styles.nextBtn} onClick={handleReset}>
+                  Reset Activity
+                </button>
+
+                <button className={styles.nextBtn} onClick={handleFinalFinish}>
+                  Next Exercise
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -159,136 +235,3 @@ export default function SelectWordAct({ data, onNext }) {
     </div>
   );
 }
-
-// import React, { useState, useEffect } from "react";
-// import styles from "./SelectWordAct.module.css";
-
-// export default function SelectWordAct({ data, onNext }) {
-//   const [questions, setQuestions] = useState([]);
-//   const [currentIdx, setCurrentIdx] = useState(0);
-//   const [selectedWord, setSelectedWord] = useState(null); // {index: number, isCorrect: bool}
-//   const [showFeedback, setShowFeedback] = useState(false);
-
-//   useEffect(() => {
-//     if (!data?.text) return;
-
-//     const lines = data.text.split("\n").filter((line) => line.trim() !== "");
-//     const parsed = lines.map((line) => {
-//       // Find the word between asterisks
-//       const match = line.match(/\*(.*?)\*/);
-//       const correctWord = match ? match[1] : "";
-//       const cleanLine = line.replace(/\*/g, "");
-
-//       // Split into words, keeping punctuation attached to the word
-//       const words = cleanLine.split(" ");
-
-//       return {
-//         words: words,
-//         correctValue: correctWord,
-//       };
-//     });
-
-//     setQuestions(parsed);
-//     setCurrentIdx(0);
-//     resetState();
-//   }, [data]);
-
-//   const resetState = () => {
-//     setSelectedWord(null);
-//     setShowFeedback(false);
-//   };
-
-//   const handleWordClick = (word, index) => {
-//     if (showFeedback) return; // Prevent clicking after answer is shown
-
-//     const isCorrect = word.includes(questions[currentIdx].correctValue);
-//     setSelectedWord({ index, isCorrect });
-//     setShowFeedback(true);
-//   };
-
-//   // 1. Update handleNextBtn to trigger the correct redirect on the last question
-//   const handleNextBtn = () => {
-//     if (currentIdx < questions.length - 1) {
-//       setCurrentIdx(currentIdx + 1);
-//       resetState();
-//     } else {
-//       handleFinalFinish();
-//     }
-//   };
-
-//   const handleFinalFinish = () => {
-//     try {
-//       window.parent.postMessage(JSON.stringify({ done: true }), "*");
-//     } catch (e) {
-//       console.error("Redirection message failed:", e);
-//     }
-
-//     if (onNext) {
-//       onNext();
-//     }
-//   };
-//   const renderTitle = () => {
-//     const title = data.title || "";
-//     const parts = title.split("\n");
-//     return (
-//       <div className={styles.titleContainer}>
-//         <div className={styles.hindiTitle}>{parts[0]}</div>
-//         {parts[1] && <div className={styles.englishTitle}>{parts[1]}</div>}
-//       </div>
-//     );
-//   };
-
-//   if (questions.length === 0) return null;
-
-//   const currentQ = questions[currentIdx];
-
-//   return (
-//     <div className={styles.wrapper}>
-//       <div className={styles.container}>
-//         <div className={styles.main}>
-//           {renderTitle()}
-
-//           <div className={styles.sentenceDisplay}>
-//             {currentQ.words.map((word, idx) => {
-//               const isCorrectTarget = word.includes(currentQ.correctValue);
-//               const isSelected = selectedWord?.index === idx;
-
-//               let wordClass = styles.word;
-//               if (showFeedback) {
-//                 if (isCorrectTarget) wordClass += ` ${styles.highlightCorrect}`;
-//                 if (isSelected && !selectedWord.isCorrect)
-//                   wordClass += ` ${styles.highlightWrong}`;
-//               }
-
-//               return (
-//                 <span
-//                   key={idx}
-//                   className={wordClass}
-//                   onClick={() => handleWordClick(word, idx)}
-//                 >
-//                   {word}
-//                   {isSelected && showFeedback && (
-//                     <span className={styles.iconMark}>
-//                       {selectedWord.isCorrect ? " ✓" : " ✗"}
-//                     </span>
-//                   )}
-//                 </span>
-//               );
-//             })}
-//           </div>
-
-//           <div className={styles.footer}>
-//             <div className={styles.progress}>
-//               Question {currentIdx + 1} of {questions.length}
-//             </div>
-//             {showFeedback && (
-//               <button className={styles.nextBtn} onClick={handleNextBtn}>
-//                 {currentIdx === questions.length - 1 ? "Finish" : "Next"}
-//               </button>
-//             )}
-//           </div>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }

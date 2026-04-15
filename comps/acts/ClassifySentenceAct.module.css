@@ -163,7 +163,13 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .btn {
+   background: var(--accent);
+  color: white;
   padding: 0 24px;
   border-radius: 6px;
   border: none;
@@ -225,7 +231,6 @@
   }
   .title {
     font-size: 18px;
-    white-space: pre-line;
   }
   .qText {
     font-size: 16px;

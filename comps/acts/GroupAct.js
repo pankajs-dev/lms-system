@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from "react";
 import styles from "./GroupAct.module.css";
+import Confetti from "react-confetti";
 
 export default function GroupAct({ data, onNext }) {
   const [wordPool, setWordPool] = useState([]);
   const [groups, setGroups] = useState([]);
   const [isFinished, setIsFinished] = useState(false);
   const [score, setScore] = useState(0);
-
+  const [showConfetti, setShowConfetti] = useState(false);
   useEffect(() => {
     if (!data?.types) return;
 
@@ -55,7 +56,18 @@ export default function GroupAct({ data, onNext }) {
     });
 
     setScore(correctCount);
-    setIsFinished(true);
+
+    // 🎉 trigger confetti if all correct
+    if (correctCount === totalCount && totalCount > 0) {
+      setShowConfetti(true);
+
+      setTimeout(() => {
+        setShowConfetti(false);
+        setIsFinished(true);
+      }, 2000);
+    } else {
+      setIsFinished(true);
+    }
   };
 
   const renderTitle = () => {
@@ -71,6 +83,7 @@ export default function GroupAct({ data, onNext }) {
   if (isFinished) {
     return (
       <div className={styles.wrapper}>
+        {showConfetti && <Confetti />}
         <div className={styles.container}>
           <div className={styles.main} style={{ textAlign: "center" }}>
             <h2 className={styles.hindiTitle}>परिणाम (Result)</h2>
@@ -94,6 +107,7 @@ export default function GroupAct({ data, onNext }) {
 
   return (
     <div className={styles.wrapper}>
+      {showConfetti && <Confetti />}
       <div className={styles.container}>
         <div className={styles.main}>
           {renderTitle()}
@@ -131,7 +145,7 @@ export default function GroupAct({ data, onNext }) {
           </div>
 
           <div className={styles.footer}>
-            <button className={styles.resetBtn} onClick={handleReset}>
+            <button className={styles.nextBtn} onClick={handleReset}>
               Reset
             </button>
             <div className={styles.actionRow}>

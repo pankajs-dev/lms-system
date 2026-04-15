@@ -105,29 +105,17 @@
 }
 
 /* STATES */
-/* .selected {
-  border: 2px solid var(--highlight-border);
-  background-color: rgba(255, 255, 255, 0.5);
-  z-index: 10;
-} */
-
 .selected {
   border: 2px solid var(--highlight-border);
   background-color: rgba(255, 255, 255, 0.5);
-  z-index: 20; /* Ensure this is higher than .cell and .highlightLine */
+  z-index: 20;
 }
 
-/* .found {
-  color: white !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  border: none;
-} */
- 
- .found {
-  color: #333 !important; /* Keep text dark so it's visible */
+.found {
+  color: #333 !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-  border: 1px solid rgba(0, 0, 0, 0.05); /* Keep the border to maintain alignment */
- }
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
 
 /* Hint Animation */
 .hintActive {

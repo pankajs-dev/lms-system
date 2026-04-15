@@ -466,8 +466,6 @@ export default function MatchByAct({ data }) {
     let rawText = data.text || "";
     const generatedId = data.id || generateUniqueId(rawTitle, rawText);
 
-    // setActivityId(generatedId);
-    // setTitle(rawTitle);
     setActivityId(generatedId);
     setTitle(rawTitle.replace(/\s*\(/, "\n("));
 

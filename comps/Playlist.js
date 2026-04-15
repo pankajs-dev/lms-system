@@ -327,10 +327,17 @@ export default function Playlist(props) {
 
     try {
       //  FIXED: Replace with empty string, not space
-      const activityId = String(item.id).replace("act-", "");
+      const activityId = String(item.id); /*.replace("act-", "");*/
       const res = await apiService.getActivityDetail(activityId);
       let data = res.data;
-      if (typeof data === "string") data = JSON.parse(data);
+      if (typeof data === "string") {
+        try {
+          data = data.trim() ? JSON.parse(data) : {};
+        } catch (e) {
+          console.error("❌ Invalid JSON from API:", data);
+          data = {};
+        }
+      }
 
       setState((prev) => ({
         ...prev,
@@ -944,7 +951,11 @@ function displayResource(item, onClose, onChapterNext, bgImage) {
       );
     }
     case "completePuzzle":
-      return <JoinWords data={item} />;
+      return (
+        <div style={containerStyle}>
+          <JoinWords data={item} />
+        </div>
+      );
 
     case "fillup":
       return (

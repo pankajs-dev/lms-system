@@ -16,6 +16,7 @@ export default function WordSearchAct({ data }) {
   const [wordsData, setWordsData] = useState([]);
   const [foundWords, setFoundWords] = useState([]);
   const [foundLines, setFoundLines] = useState([]);
+  const activityId = data?.id || "word_search_act";
 
   // Selection State
   const [isSelecting, setIsSelecting] = useState(false);
@@ -42,16 +43,34 @@ export default function WordSearchAct({ data }) {
         .split("\n")
         .map((r) => r.split(""));
     }
-    setGrid(parsedGrid);
 
     // Parse Words
+    let parsedWords = [];
     if (data.words) {
-      const parsedWords = data.words.map((w) => ({
+      parsedWords = data.words.map((w) => ({
         wordStr: w.word.join(""),
         marker: w.marker,
       }));
-      setWordsData(parsedWords);
     }
+
+    // 🔥 CHECK SAVED STATE
+    const saved = localStorage.getItem(activityId);
+
+    if (saved) {
+      const parsedState = JSON.parse(saved);
+
+      setGrid(parsedGrid);
+      setWordsData(parsedWords);
+
+      setFoundWords(parsedState.foundWords || []);
+      setFoundLines(parsedState.foundLines || []);
+
+      return; // ✅ STOP fresh reset
+    }
+
+    // 👉 FIRST LOAD
+    setGrid(parsedGrid);
+    setWordsData(parsedWords);
   }, [data]);
 
   // --- SELECTION LOGIC ---
@@ -60,7 +79,16 @@ export default function WordSearchAct({ data }) {
     setStartCell({ r, c });
     setCurrentSelection([{ r, c }]);
   };
-
+  // const saveProgress = (extra = {}) => {
+  //   localStorage.setItem(
+  //     activityId,
+  //     JSON.stringify({
+  //       foundWords,
+  //       foundLines,
+  //       ...extra,
+  //     }),
+  //   );
+  // };
   const handleMove = (r, c) => {
     if (!isSelecting || !startCell) return;
 
@@ -116,11 +144,29 @@ export default function WordSearchAct({ data }) {
       const midY = (y1 + y2) / 2;
       const color = WORD_COLORS[foundWords.length % WORD_COLORS.length];
 
-      setFoundLines((prev) => [
-        ...prev,
-        { width: length + 34, angle, midX, midY, color },
-      ]);
-      setFoundWords((prev) => [...prev, wordStr]);
+      setFoundWords((prevWords) => {
+        const updatedWords = [...prevWords, wordStr];
+
+        setFoundLines((prevLines) => {
+          const updatedLines = [
+            ...prevLines,
+            { width: length + 34, angle, midX, midY, color },
+          ];
+
+          // ✅ SAVE CORRECT STATE HERE
+          localStorage.setItem(
+            activityId,
+            JSON.stringify({
+              foundWords: updatedWords,
+              foundLines: updatedLines,
+            }),
+          );
+
+          return updatedLines;
+        });
+
+        return updatedWords;
+      });
     }
 
     setIsSelecting(false);
@@ -200,6 +246,8 @@ export default function WordSearchAct({ data }) {
     if (!window.confirm("Are you sure you want to reset this activity?"))
       return;
 
+    localStorage.removeItem(activityId); // ✅ IMPORTANT
+
     setFoundWords([]);
     setFoundLines([]);
 
@@ -210,6 +258,7 @@ export default function WordSearchAct({ data }) {
     setHintActiveCell(null);
     setHintActiveWord(null);
   };
+
   return (
     <div className={styles.wrapper}>
       <div className={styles.mainCard}>

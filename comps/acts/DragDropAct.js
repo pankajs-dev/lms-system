@@ -51,7 +51,6 @@ export default function DragDropAct({ data }) {
       initializeActivity();
     }, [data]);
 
-    // setTitle(d.title || data.label || "Drag the words to the correct place");
     setTitle(
       (d.title || data.label || "Drag the words to the correct place").replace(
         /\s*\(/,
